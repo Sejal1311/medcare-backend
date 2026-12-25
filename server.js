@@ -31,9 +31,11 @@ import subscriptionRoutes from "./routes/subscription.route.js";
 import { getActiveEmailProvider } from "./utils/sendEmail.js";
 
 dotenv.config({ override: true });
-// Prefer IPv4 DNS results on cloud platforms (e.g. Render) without outbound IPv6 routing
-dns.setDefaultResultOrder("ipv4first");
-connectDB();
+// Prefer IPv4 DNS results only on cloud platforms (e.g. Render) without outbound IPv6 routing.
+// Locally on IPv6/NAT64 networks, keep Node's default "verbatim" order so Atlas NAT64 connections succeed.
+if (process.env.RENDER === "true" || process.env.FORCE_IPV4 === "true") {
+  dns.setDefaultResultOrder("ipv4first");
+}
 
 const app = express();
 
@@ -105,6 +107,12 @@ const server = http.createServer(app);
 initializeSocket(server);
  
 
-server.listen(PORT, () => {
-  console.log(`MedCare server is running on port ${PORT}`);
-});
+const startServer = async () => {
+  await connectDB();
+
+  server.listen(PORT, () => {
+    console.log(`MedCare server is running on port ${PORT}`);
+  });
+};
+
+startServer();
