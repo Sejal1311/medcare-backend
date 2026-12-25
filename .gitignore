@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+build/
+coverage/
+
+ 
+
+ 1d8dfe4 (Update uploads folder)
